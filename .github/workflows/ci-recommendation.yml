@@ -1,0 +1,22 @@
+name: Movie ranking
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  recommendation:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: docker compose config --quiet
+      - run: pip install -r requirements.txt pytest-cov black==26.12.0 flake8==7.5.0 isort==9.0.2
+      - run: pip check
+      - run: python -m flake8 src tests api frontend data/download.py --select=E9,F --statistics
+      - run: python -m black --check src tests api frontend data/download.py
+      - run: python -m isort --profile black --check-only src tests api frontend data/download.py
+      - run: python -m pytest tests -q --cov=. --cov-report=term
